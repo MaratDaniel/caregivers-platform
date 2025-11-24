@@ -35,13 +35,15 @@ createdb caregivers_db
 psql -d caregivers_db -f schema.sql
 ```
 
-### 2. Python Environment Setup
+### 2. Python Environment Setup (local)
 ```bash
-# Install dependencies
+python -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
 
 # Set database URL (optional, defaults to localhost)
 export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/caregivers_db"
+export SECRET_KEY="dev-secret"
 ```
 
 ### 3. Run Part 2 Queries
@@ -51,10 +53,24 @@ python database_queries.py
 
 ### 4. Run Flask Web Application (Part 3)
 ```bash
-python app.py
+flask --app app run  # or python app.py
 ```
 
 The application will be available at `http://localhost:5000`
+
+## Render.com Deployment (free tier)
+
+1. **Push to GitHub**: ensure this repository (with `Procfile`, `render.yaml`, and `.gitignore`) is on GitHub.
+2. **Create a new Render Blueprint**: in the Render dashboard click “New” → “Blueprint” and connect the GitHub repo. Render will use `render.yaml` to provision a free PostgreSQL database (`caregivers-db`) and a Flask web service.
+3. **Deploy**: Render installs dependencies via `pip install -r requirements.txt` and starts the app with `gunicorn app:app`. The `DATABASE_URL` env var is injected automatically; `SECRET_KEY` is generated on Render.
+4. **Seed data**: open a shell (or use local `psql`) against the Render database and run `schema.sql`:
+   ```bash
+   psql "$RENDER_EXTERNAL_DATABASE_URL" -f schema.sql
+   ```
+   This creates tables and inserts the seed data required for Part 2 queries.
+5. **Verification**: visit the Render-provided URL to interact with the CRUD UI, and (optionally) run `database_queries.py` locally with `DATABASE_URL` set to Render’s *external* connection string to show all required queries executing against the hosted data set.
+
+Once deployed, Render will auto-redeploy on every push to the tracked GitHub branch, keeping the live demo up to date.
 
 ## Database Schema
 - **USER**: Base user information

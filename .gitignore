@@ -1,0 +1,14 @@
+# Environment & dependency folders
+venv/
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+
+# OS artifacts
+.DS_Store
+
+# Local secrets
+.env
+*.sqlite3
+

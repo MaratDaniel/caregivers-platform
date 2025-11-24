@@ -11,7 +11,7 @@ from datetime import date, time, datetime
 import os
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-here-change-in-production'
+app.secret_key = os.getenv('SECRET_KEY', 'dev-secret-change-me')
 
 # Database connection configuration
 DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql://postgres:postgres@localhost:5432/caregivers_db')
